@@ -86,6 +86,54 @@
     padding-left: 14px;
   }
 
+  /* INFO O SASTANCIMA — UVIJEK VIDLJIVO IZNAD TURA */
+  .toursInfo {
+    background: rgba(85, 122, 70, .08);
+    border: 1px solid rgba(85, 122, 70, .25);
+    border-left: 3px solid var(--moss);
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin: 0 0 24px;
+    font-family: 'Alegreya', serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: rgba(30, 30, 30, .82);
+  }
+
+  .toursInfo strong {
+    font-weight: 700;
+    color: var(--forest);
+  }
+
+  .toursInfo a {
+    color: var(--forest);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .toursInfo p {
+    margin: 0;
+  }
+
+  .toursInfo p + p {
+    margin-top: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body.supportsDark .toursInfo {
+      background: rgba(85, 122, 70, .14);
+      border-color: rgba(246, 243, 238, .15);
+      border-left-color: var(--moss);
+      color: rgba(246, 243, 238, .82);
+    }
+
+    body.supportsDark .toursInfo strong,
+    body.supportsDark .toursInfo a {
+      color: var(--beige);
+    }
+  }
+
   /* TOUR LIST: CARDS STACKED ONE BELOW ANOTHER */
   #hikeList {
     display: flex;
@@ -490,10 +538,22 @@
   <div class="toursWrap">
     <h2 class="toursHeading" style="margin-bottom:10px;">Istraži pohode</h2>
 
+    <div class="toursInfo" role="note">
+      <p>
+        <strong>Sastanci planinarskog društva:</strong> svake sedmice utorkom, od 19:30 do 22:00 h,
+        u <a href="https://www.google.com/maps/search/?api=1&amp;query=Patriotske+lige+4+Tuzla" target="_blank" rel="noopener">Patriotske lige br. 4, Tuzla, Bosna i Hercegovina</a>.
+      </p>
+      <p>
+        Sve najave i novosti možete pratiti i na našoj
+        <!-- TODO: zamijeniti href pravim linkom Facebook stranice PD Konjuh Tuzla -->
+        <a href="https://www.facebook.com/pdkonjuh.ba/?locale=hr_HR" target="_blank" rel="noopener">Facebook stranici</a>.
+      </p>
+    </div>
+
     <div id="hikeList">
 
       <!-- TURA: POŠUMLJAVANJE JAVORJE -->
-      <article class="hikeCard" id="posumljavanje">
+      <article class="hikeCard" id="posumljavanje" data-date="2026-11-22">
         <button class="accordionTrigger tourTrigger" type="button" aria-expanded="false" aria-controls="tourPanelPosumljavanje" id="tourTriggerPosumljavanje">
           <span class="tourTriggerImg">
             <img src="assets/pictures/hikes/posumljavanje-javorje.jpg" alt="Obavještenje u vezi pošumljavanja – Planinarski dom Javorje" loading="lazy">
@@ -559,7 +619,7 @@
       </article>
 
       <!-- TURA: VRŠANI - DAN DRŽAVNOSTI -->
-      <article class="hikeCard" id="vrsani">
+      <article class="hikeCard" id="vrsani" data-date="2026-11-25">
         <button class="accordionTrigger tourTrigger" type="button" aria-expanded="false" aria-controls="tourPanelVrsani" id="tourTriggerVrsani">
           <span class="tourTriggerImg">
             <img src="assets/pictures/hikes/vrsani-dan-drzavnosti.jpg" alt="Planinarski pohod na Vršane – Dan državnosti Bosne i Hercegovine" loading="lazy">
@@ -612,7 +672,7 @@
       </article>
 
       <!-- TURA: JESEN NA MAJEVICI -->
-      <article class="hikeCard">
+      <article class="hikeCard" data-date="2026-11-04">
         <button class="accordionTrigger tourTrigger" type="button" aria-expanded="false" aria-controls="tourPanelMajevica" id="tourTriggerMajevica">
           <span class="tourTriggerImg">
             <img src="assets/pictures/hikes/861450292_1790470286416103_4261134103508750919_n.jpg" alt="Jesen na Majevici" loading="lazy">
@@ -740,6 +800,34 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
   else setup();
+})();
+</script>
+<script>
+/* Sakriva ture koje su već prošle. Svaka tura ima data-date="GGGG-MM-DD"
+   (za višednevne ture dodati i data-end="GGGG-MM-DD" = zadnji dan).
+   Tura se prikazuje cijeli dan održavanja; od sljedećeg dana nestaje.
+   Ako nema nijedne buduće ture, prikazuje se poruka "Uskoro novi pohodi." */
+(function () {
+  function filterPastHikes() {
+    var now = new Date();
+    var today = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0');
+    var visible = 0;
+    document.querySelectorAll('#hikeList .hikeCard').forEach(function (card) {
+      var last = card.getAttribute('data-end') || card.getAttribute('data-date');
+      if (last && last < today) {
+        card.style.display = 'none';
+        card.setAttribute('aria-hidden', 'true');
+      } else {
+        visible++;
+      }
+    });
+    var empty = document.getElementById('hikesEmpty');
+    if (empty) empty.style.display = visible === 0 ? '' : 'none';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', filterPastHikes);
+  else filterPastHikes();
 })();
 </script>
 </body>
